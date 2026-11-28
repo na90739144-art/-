@@ -14,14 +14,14 @@
    +'.modal-back{position:absolute;top:10px;right:10px;border:0;background:transparent;color:var(--gold);font:inherit;font-size:.88rem;font-weight:700;padding:8px 10px;border-radius:12px;z-index:2}'
    +'.chat-back{border:0;background:transparent;color:var(--gold);font:inherit;font-size:.9rem;font-weight:700;padding:8px 10px;border-radius:12px}'
    +'.chat-back[hidden]{display:none!important}'
-   +'.vpn-note{margin:8px 0;padding:10px 12px;border-radius:14px;background:#fff6dd;border:1px solid #e3c77a;color:#5a4410;font-size:.86rem;line-height:1.9;text-align:center;font-weight:600}';
+   +'.vpn-note{margin:8px 0;padding:10px 12px;border-radius:14px;background:#fff6dd;border:1px solid #e3c77a;color:#5a4410;font-size:.86rem;line-height:1.9;text-align:center;font-weight:600;white-space:pre-line}';
   d.head.appendChild(st);
 
   // اطلاعیهٔ ثابت صفحهٔ اصلی
   var wl0=q('#welcome');
   if(wl0&&!q('#vpnNote')){
     var vn=d.createElement('div');vn.id='vpnNote';vn.className='vpn-note';
-    vn.textContent='به‌خاطر تحریم‌ها، برای پرسیدن سؤال از کافی‌نت هوشمند باید فیلترشکن خودتان روشن باشد.';
+    vn.textContent='به‌خاطر تحریم‌ها، برای پرسیدن سؤال از کافی‌نت هوشمند باید فیلترشکن خودتان روشن باشد.\nو برای ورود به سایت‌های ایرانی، فیلترشکن خود را خاموش کنید.';
     wl0.insertBefore(vn,wl0.firstChild);
   }
 

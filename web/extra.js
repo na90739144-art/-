@@ -76,6 +76,12 @@
   }
   window.fetch=function(u,o){
     if(typeof u==='string'&&u.indexOf('/api/chat')>-1){
+      try{
+        var bd=JSON.parse((o&&o.body)||'{}'),m=String(bd.message||'').trim();
+        if(m.length<3||!/[A-Za-z\u0600-\u06FF]/.test(m)||/^(.)\1{2,}$/.test(m)){
+          return Promise.resolve(new Response(JSON.stringify({answer:'لطفاً فقط سؤال بپرسید.',sources:[]}),{status:200,headers:{'Content-Type':'application/json'}}));
+        }
+      }catch(e){}
       var n=0;
       var go=function(){
         var c=new AbortController();

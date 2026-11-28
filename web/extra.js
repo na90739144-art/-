@@ -91,7 +91,7 @@
           clearTimeout(t);
           if(n<2){n++;return go()}
           toast('NETWORK '+((e&&e.name)||'error'));
-          throw e;
+          return new Response(JSON.stringify({answer:'لطفاً فیلترشکن را روشن کنید.',sources:[]}),{status:200,headers:{'Content-Type':'application/json'}});
         });
       };
       return go();

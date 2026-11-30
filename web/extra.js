@@ -114,3 +114,63 @@
     return of.apply(this,arguments);
   };
 })();
+
+// ===== راهنمای قدم‌به‌قدم (کارت ساده داخل برنامه) =====
+(function(){
+  var d=document,KEY='kh_guide',card=null;
+  function load(){try{var g=JSON.parse(localStorage.getItem(KEY)||'null');if(g&&Date.now()-g.t<3600000)return g}catch(e){}return null}
+  function save(g){try{if(g){g.t=Date.now();localStorage.setItem(KEY,JSON.stringify(g))}else{localStorage.removeItem(KEY)}}catch(e){}}
+  var st=d.createElement('style');
+  st.textContent='#guideCard{position:fixed;left:10px;right:10px;z-index:9000;background:#fffdf7;border:1px solid #e3c77a;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px;font-family:inherit;direction:rtl}'
+   +'#guideCard h4{margin:0 0 4px;font-size:.9rem;color:#7a5a12}'
+   +'#guideCard p{margin:0 0 10px;font-size:.95rem;line-height:1.9;color:#2b2a26}'
+   +'#guideCard .gr{display:flex;gap:8px;flex-wrap:wrap}'
+   +'#guideCard button{border:1px solid #e3c77a;background:#fff;color:#7a5a12;font:inherit;font-size:.88rem;font-weight:700;padding:8px 12px;border-radius:12px}'
+   +'#guideCard button.gp{background:linear-gradient(135deg,#e9d39e,#c9a24f);border-color:#c9a24f;color:#3f2f08}'
+   +'#guideCard button:disabled{opacity:.4}';
+  d.head.appendChild(st);
+  function steps(n){return[
+    'روی «باز کردن سایت رسمی» بزن تا سایت «'+n+'» در مرورگر باز شود.',
+    'بخش ورود یا ثبت‌نام را پیدا کن. رمز و کد پیامکی را فقط خودت در سایت رسمی وارد کن.',
+    'از منوی سایت، خدمت «'+n+'» را پیدا و انتخاب کن.',
+    'فرم را کامل کن و پیش از ثبت نهایی، اطلاعات را یک‌بار مرور کن.',
+    'شمارهٔ پیگیری یا رسید را ذخیره کن.'
+  ]}
+  function place(){
+    if(!card)return;
+    var cw=d.querySelector('.composer-wrap');
+    card.style.bottom=((cw?cw.offsetHeight:140)+10)+'px';
+  }
+  function render(){
+    var g=load();
+    if(!g){if(card){card.remove();card=null}return}
+    if(!card){card=d.createElement('div');card.id='guideCard';d.body.appendChild(card)}
+    var s=steps(g.n),k=Math.min(Math.max(g.k||0,0),s.length-1);
+    card.innerHTML='';
+    var h=d.createElement('h4');h.textContent='راهنمای «'+g.n+'» — مرحلهٔ '+(k+1)+' از '+s.length;
+    var p=d.createElement('p');p.textContent=s[k];
+    var r=d.createElement('div');r.className='gr';
+    function btn(t,fn,cls,dis){var b=d.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;if(dis)b.disabled=true;b.addEventListener('click',fn);r.appendChild(b)}
+    btn('بعدی',function(){g.k=k+1;save(g);render()},'gp',k>=s.length-1);
+    btn('قبلی',function(){g.k=k-1;save(g);render()},'',k<=0);
+    btn('باز کردن سایت رسمی',function(){
+      if(g.u){var a=d.createElement('a');a.href='https://'+g.u;a.target='_blank';a.rel='noopener noreferrer';d.body.appendChild(a);a.click();a.remove()}
+      else{var sb=d.getElementById('searchBtn');if(sb)sb.click()}
+    });
+    btn('بستن',function(){save(null);render()});
+    card.appendChild(h);card.appendChild(p);card.appendChild(r);
+    place();
+  }
+  // وقتی کاربر «بله، آموزش بده» را می‌زند
+  d.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-tut="y"]');if(!b)return;
+    var row=b.closest('.modes'),nb=row&&row.querySelector('button[data-tut="n"]');
+    save({n:b.getAttribute('data-n')||'',u:(nb&&nb.getAttribute('data-u'))||'',k:0});
+    render();
+  },true);
+  // گفتگوی جدید: کارت بسته شود
+  var nc=d.getElementById('newChat');
+  if(nc)nc.addEventListener('click',function(){save(null);render()});
+  window.addEventListener('resize',place);
+  render();
+})();

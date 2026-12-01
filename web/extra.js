@@ -138,8 +138,9 @@
   ]}
   function place(){
     if(!card)return;
-    var cw=d.querySelector('.composer-wrap');
-    card.style.bottom=((cw?cw.offsetHeight:140)+10)+'px';
+    var cm=d.querySelector('.composer');
+    var top=cm?cm.getBoundingClientRect().top:window.innerHeight-160;
+    card.style.bottom=Math.max(8,window.innerHeight-top+8)+'px';
   }
   function render(){
     var g=load();
@@ -168,9 +169,18 @@
     save({n:b.getAttribute('data-n')||'',u:(nb&&nb.getAttribute('data-u'))||'',k:0});
     render();
   },true);
+  // وقتی کاربر «قدم‌به‌قدم راهنمایی‌ام کن» را می‌زند
+  d.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-act="step"]');if(!b)return;
+    var bub=b.closest('.bubble'),a=bub&&bub.querySelector('a.go'),u='';
+    if(a){try{u=new URL(a.href).hostname}catch(x){}}
+    save({n:b.getAttribute('data-sv')||'',u:u,k:0});
+    render();
+  },true);
   // گفتگوی جدید: کارت بسته شود
   var nc=d.getElementById('newChat');
   if(nc)nc.addEventListener('click',function(){save(null);render()});
   window.addEventListener('resize',place);
+  setInterval(place,1500);
   render();
 })();

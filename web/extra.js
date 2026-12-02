@@ -142,6 +142,13 @@
     var top=cm?cm.getBoundingClientRect().top:window.innerHeight-160;
     card.style.bottom=Math.max(8,window.innerHeight-top+8)+'px';
   }
+  function openSite(h){var a=d.createElement('a');a.href='https://'+h;a.target='_blank';a.rel='noopener noreferrer';d.body.appendChild(a);a.click();a.remove()}
+  // خدمت‌هایی که یک سایت رسمی مشخص ندارند: چند سایت رسمی پیشنهادی (هر کدام مستقیم باز می‌شود)
+  function alt(n){
+    if(/خودرو/.test(n))return[['ایران‌خودرو','ikco.ir'],['سایپا','saipa.com']];
+    if(/وام|تسهیلات|ازدواج|فرزندآوری/.test(n))return[['بانک ملی','bmi.ir'],['بانک ملت','bankmellat.ir'],['بانک مسکن','bank-maskan.ir'],['بانک رفاه','bankrefah.ir']];
+    return null;
+  }
   function render(){
     var g=load();
     if(!g){if(card){card.remove();card=null}return}
@@ -149,15 +156,20 @@
     var s=steps(g.n),k=Math.min(Math.max(g.k||0,0),s.length-1);
     card.innerHTML='';
     var h=d.createElement('h4');h.textContent='راهنمای «'+g.n+'» — مرحلهٔ '+(k+1)+' از '+s.length;
-    var p=d.createElement('p');p.textContent=s[k];
+    var alts=g.u?null:alt(g.n);
+    var p=d.createElement('p');p.textContent=(alts&&k===0)?'سایت رسمی بانک یا شرکت مربوط را انتخاب کن تا مستقیم باز شود.':s[k];
     var r=d.createElement('div');r.className='gr';
     function btn(t,fn,cls,dis){var b=d.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;if(dis)b.disabled=true;b.addEventListener('click',fn);r.appendChild(b)}
     btn('بعدی',function(){g.k=k+1;save(g);render()},'gp',k>=s.length-1);
     btn('قبلی',function(){g.k=k-1;save(g);render()},'',k<=0);
-    btn('باز کردن سایت رسمی',function(){
-      if(g.u){var a=d.createElement('a');a.href='https://'+g.u;a.target='_blank';a.rel='noopener noreferrer';d.body.appendChild(a);a.click();a.remove()}
-      else{var sb=d.getElementById('searchBtn');if(sb)sb.click()}
-    });
+    if(alts){
+      alts.forEach(function(x){btn(x[0],function(){g.u=x[1];save(g);openSite(x[1]);render()})});
+    }else{
+      btn('باز کردن سایت رسمی',function(){
+        if(g.u){openSite(g.u)}
+        else{var sb=d.getElementById('searchBtn');if(sb)sb.click()}
+      });
+    }
     btn('بستن',function(){save(null);render()});
     card.appendChild(h);card.appendChild(p);card.appendChild(r);
     place();

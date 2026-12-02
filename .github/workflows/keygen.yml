@@ -1,0 +1,49 @@
+name: Create signing key
+on:
+  workflow_dispatch:
+jobs:
+  keygen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Create keystore and save it as secrets
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          BACKUP_PASS: ${{ secrets.KEY_BACKUP_PASS }}
+          EXISTING: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -e
+          if [ -n "$EXISTING" ]; then echo "A signing key already exists. Stopping so it is not replaced."; exit 1; fi
+          if [ -z "$GH_TOKEN" ]; then echo "Secret GH_PAT is missing."; exit 1; fi
+          if [ -z "$BACKUP_PASS" ]; then echo "Secret KEY_BACKUP_PASS is missing."; exit 1; fi
+
+          STOREPASS=$(openssl rand -hex 16)
+          echo "::add-mask::$STOREPASS"
+
+          keytool -genkeypair -keystore release.jks -alias kafinet -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$STOREPASS" -keypass "$STOREPASS" \
+            -dname "CN=Nima Hojjati, O=Kafinet Hoshmand, C=IR"
+
+          base64 -w0 release.jks > ks.b64
+          gh secret set KEYSTORE_BASE64 --repo "$GITHUB_REPOSITORY" < ks.b64
+          printf '%s' "$STOREPASS" | gh secret set KEYSTORE_PASSWORD --repo "$GITHUB_REPOSITORY"
+          printf '%s' "$STOREPASS" | gh secret set KEY_PASSWORD --repo "$GITHUB_REPOSITORY"
+          printf '%s' "kafinet" | gh secret set KEY_ALIAS --repo "$GITHUB_REPOSITORY"
+
+          # نسخهٔ پشتیبان رمزگذاری‌شده (فقط با KEY_BACKUP_PASS باز می‌شود)
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in release.jks -out release.jks.enc -pass env:BACKUP_PASS
+          printf 'alias=kafinet\nstore_and_key_password=%s\n' "$STOREPASS" > passwords.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in passwords.txt -out passwords.txt.enc -pass env:BACKUP_PASS
+          rm -f release.jks passwords.txt ks.b64
+          echo "Done. Download the artifact named key-backup and keep it safe."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: key-backup
+          path: |
+            release.jks.enc
+            passwords.txt.enc

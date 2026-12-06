@@ -64,16 +64,9 @@
   }catch(e){}
 })();
 
-// تلاش دوباره + نمایش کد خطا برای عیب‌یابی
+// تلاش دوباره برای اینترنت ضعیف
 (function(){
   var of=window.fetch;
-  function toast(t){
-    var e=document.getElementById('khDbg');
-    if(!e){e=document.createElement('div');e.id='khDbg';
-      e.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#222;color:#fff;font:12px sans-serif;padding:8px 10px;border-radius:10px;direction:ltr;text-align:left';
-      document.body.appendChild(e);}
-    e.textContent=t;clearTimeout(e._t);e._t=setTimeout(function(){e.remove()},12000);
-  }
   window.fetch=function(u,o){
     if(typeof u==='string'&&u.indexOf('/api/chat')>-1){
       try{
@@ -98,14 +91,12 @@
         return of(u,Object.assign({},o,{signal:c.signal})).then(function(r){
           clearTimeout(t);
           if(!r.ok){
-            r.clone().json().then(function(j){toast('HTTP '+r.status+' '+((j&&j.error)||''))}).catch(function(){toast('HTTP '+r.status)});
             if(r.status>=500&&n<2){n++;return go()}
           }
           return r;
         }).catch(function(e){
           clearTimeout(t);
           if(n<2){n++;return go()}
-          toast('NETWORK '+((e&&e.name)||'error'));
           return new Response(JSON.stringify({answer:'لطفاً فیلترشکن را روشن کنید.',sources:[]}),{status:200,headers:{'Content-Type':'application/json'}});
         });
       };

@@ -2,7 +2,7 @@
   var d=document,q=function(s){return d.querySelector(s)},vis=function(e){return e&&!e.hidden};
 
   // حذف دکمه‌های صفحهٔ اصلی
-  ['enTalk','enWrite'].forEach(function(id){var e=d.getElementById(id);if(e)e.remove()});
+  ['enTalk','enWrite','vcTop','vcChat'].forEach(function(id){var e=d.getElementById(id);if(e)e.remove()});
   function rmOv(){d.querySelectorAll('.ovbtn').forEach(function(e){e.remove()})}
   rmOv();
   var mo=new MutationObserver(rmOv);mo.observe(d.body,{childList:true,subtree:true});

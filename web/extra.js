@@ -187,3 +187,20 @@
   setInterval(place,1500);
   render();
 })();
+
+// ===== اصلاح اسلاید ۵ معرفی: فقط آنچه واقعاً در برنامه هست =====
+(function(){
+  var sl=document.getElementById('tSlide');if(!sl)return;
+  function fix(){
+    var t=document.getElementById('tT'),p=document.getElementById('tP'),s=document.getElementById('tSoon');
+    if(t&&p&&/دستیار روی صفحه/.test(t.textContent)){
+      t.textContent='کارت راهنمای قدم‌به‌قدم';
+      p.textContent='برای هر خدمت، یک کارت کوچک مرحله‌به‌مرحله می‌گوید چه کنید و سایت رسمی را برایتان باز می‌کند. رمز و کد را فقط خودتان وارد می‌کنید.';
+      if(s)s.hidden=true;
+      var g=document.getElementById('tStep');
+      if(g&&/راهنمای روی صفحه/.test(g.textContent))g.textContent=g.textContent.replace('راهنمای روی صفحه','راهنمای قدم‌به‌قدم');
+    }
+  }
+  new MutationObserver(fix).observe(sl,{childList:true,subtree:true,characterData:true});
+  fix();
+})();
